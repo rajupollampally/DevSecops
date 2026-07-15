@@ -1,0 +1,91 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowPrivilegedSessionLifecycle",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:StartSession",
+        "ssm:ResumeSession",
+        "ssm:TerminateSession",
+        "ssm:GetConnectionStatus"
+      ],
+      "Resource": [
+        "arn:aws:ec2:us-east-1:123456789012:instance/*",
+        "arn:aws:ssm:us-east-1::document/AWS-StartSSHSession",
+        "arn:aws:ssm:us-east-1::document/AWS-StartInteractiveCommand"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ssm:resourceTag/PrivilegedAccess": "true",
+          "aws:PrincipalTag/iam-domain": "pam"
+        }
+      }
+    },
+    {
+      "Sid": "AllowSessionDiscovery",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:DescribeSessions",
+        "ssm:DescribeInstanceInformation",
+        "ssm:GetConnectionStatus"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowSessionLoggingToCloudWatch",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "logs:DescribeLogStreams"
+      ],
+      "Resource": [
+        "arn:aws:logs:us-east-1:123456789012:log-group:/organix/ssm/session-manager",
+        "arn:aws:logs:us-east-1:123456789012:log-group:/organix/ssm/session-manager:log-stream:*"
+      ]
+    },
+    {
+      "Sid": "AllowKMSForSessionArtifacts",
+      "Effect": "Allow",
+      "Action": [
+        "kms:Encrypt",
+        "kms:Decrypt",
+        "kms:GenerateDataKey",
+        "kms:DescribeKey"
+      ],
+      "Resource": "arn:aws:kms:us-east-1:123456789012:key/11111111-2222-3333-4444-555555555555"
+    },
+    {
+      "Sid": "DenySessionWhenChangeTicketTagMissing",
+      "Effect": "Deny",
+      "Action": "ssm:StartSession",
+      "Resource": "*",
+      "Condition": {
+        "Null": {
+          "aws:PrincipalTag/change-ticket": "true"
+        }
+      }
+    },
+    {
+      "Sid": "DenySessionOutsideApprovedVPCEndpoint",
+      "Effect": "Deny",
+      "Action": "ssm:StartSession",
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:SourceVpce": "vpce-0abc12345def67890"
+        }
+      }
+    },
+    {
+      "Sid": "DenyUnapprovedSessionDocuments",
+      "Effect": "Deny",
+      "Action": "ssm:StartSession",
+      "Resource": [
+        "arn:aws:ssm:us-east-1::document/AWS-StartPortForwardingSession",
+        "arn:aws:ssm:us-east-1::document/AWS-StartPortForwardingSessionToRemoteHost"
+      ]
+    }
+  ]
+}
