@@ -1,0 +1,5 @@
+﻿spring:
+  application:
+    name: ai-recommendation
+server:
+  port: 8120
