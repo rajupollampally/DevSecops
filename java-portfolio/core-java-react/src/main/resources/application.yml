@@ -1,0 +1,6 @@
+
+spring:
+  application:
+    name: core-java-react
+server:
+  port: 8206
