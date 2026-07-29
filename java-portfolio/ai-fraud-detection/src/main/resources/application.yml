@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: ai-fraud-detection
+server:
+  port: 8302

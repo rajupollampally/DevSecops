@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: identity-governance
+server:
+  port: 8304
